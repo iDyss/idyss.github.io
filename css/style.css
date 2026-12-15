@@ -516,3 +516,26 @@ body{isolation:isolate}
 
 }
 
+
+/* V15: mobile-first portrait placement; desktop layout unchanged. */
+@media (max-width: 767px) {
+  .hero { padding: 20px 0 28px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .hero-grid > :first-child { grid-row: 2; min-width: 0; text-align: center; }
+  .hero-art.portrait-stage {
+    grid-row: 1; width: min(100%, 300px); aspect-ratio: 1.02;
+    margin: 0 auto; justify-self: center;
+  }
+  .portrait-stage .profile-portrait { width: 70%; max-width: 220px; }
+  .portrait-stage .floating-focus { left: 0; bottom: 6%; padding: 8px 10px; }
+  .floating-focus strong { font-size: 11px; }
+  .portrait-stage .orbit-icon { width: 37px; height: 37px; border-radius: 10px; }
+  .portrait-stage .orbit-icon svg { width: 19px; height: 19px; }
+  .hero h1 { font-size: clamp(43px, 12.2vw, 66px); margin: 18px 0; }
+  .hero .status { max-width: 100%; font-size: 10px; text-align: left; }
+  .hero p { margin-left: auto; margin-right: auto; }
+  .hero .role { font-size: 17px; }
+  .hero .actions, .hero .socials { justify-content: center; }
+  .hero .socials { gap: 14px; flex-wrap: wrap; }
+  .hero .facts { margin-top: 24px; }
+}
