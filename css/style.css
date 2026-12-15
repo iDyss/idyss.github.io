@@ -541,9 +541,30 @@ body{isolation:isolate}
   .hero .socials { gap: 14px; flex-wrap: wrap; }
   .hero .facts { margin-top: 24px; }
 }
-/* Mobile scroll reveal: only JS-marked elements are animated. */
+/* V17: independent floating icons on desktop AND touch screens. */
 @media (prefers-reduced-motion: no-preference) {
-  .mobile-reveal .scroll-reveal { transition: opacity .65s ease, filter .65s ease, translate .65s cubic-bezier(.2,.7,.2,1); }
-  .mobile-reveal .scroll-reveal.reveal-pending:not(:focus-within) { opacity: .12; filter: blur(3px); translate: 0 18px; }
-  .mobile-reveal .scroll-reveal:not(.reveal-pending), .mobile-reveal .scroll-reveal:focus-within { opacity: 1; filter: none; translate: none; }
+  .portrait-stage .orbit-icon { animation: orbit-float 4s ease-in-out infinite; }
+  .portrait-stage .orbit-java { animation-duration: 3.7s; animation-delay: -0.8s; }
+  .portrait-stage .orbit-react { animation-duration: 4.5s; animation-delay: -2s; }
+  .portrait-stage .orbit-vision { animation-duration: 4.1s; animation-delay: -3s; }
+  @keyframes orbit-float {
+    0%,100% { transform: translate3d(0,0,0) rotate(-3deg); }
+    50% { transform: translate3d(2px,-12px,0) rotate(4deg); }
+  }
+  .portrait-stage .orbit-icon:hover { border-color: var(--cyan); }
+  /* Contents below the visible area start dim, blurred and slightly lower. */
+  html.mobile-reveal .scroll-reveal {
+    transition: opacity .9s ease, filter .9s ease, translate .9s cubic-bezier(.2,.7,.2,1);
+  }
+  html.mobile-reveal .scroll-reveal.reveal-pending:not(:focus-within) {
+    opacity: .10; filter: blur(6px); translate: 0 25px;
+  }
+  html.mobile-reveal .scroll-reveal:not(.reveal-pending),
+  html.mobile-reveal .scroll-reveal:focus-within {
+    opacity: 1; filter: none; translate: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-stage .orbit-icon { animation: none !important; }
+  .scroll-reveal { opacity: 1 !important; filter: none !important; translate: none !important; }
 }

@@ -36,30 +36,58 @@
  document.addEventListener('pointermove',move,{passive:true});document.documentElement.addEventListener('pointerleave',leave);window.addEventListener('blur',leave);window.addEventListener('scroll',()=>{resetCard();const r=hero.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight){tx=ty=0;schedule()}},{passive:true});media.addEventListener('change',sync);sync();
 })();
 
-// V16: reveal individual content blocks once as they enter the mobile viewport.
-(()=>{
- const media=matchMedia('((max-width: 767px) or ((hover: none) and (pointer: coarse) and (max-width: 900px))) and (prefers-reduced-motion: no-preference)');
- const root=document.documentElement;
- const selectors='.hero .facts, main .section-head, .about-grid > .panel, .timeline > .job, .skills > .skillbox, .interpersonal-group, .filters, .projects > .project, .certs > .cert, .contact-grid > *, #work .wrap > a.btn';
- let observer, mutations;
- const register=()=>{
-   document.querySelectorAll(selectors).forEach(el=>{
-     if(el.classList.contains('scroll-reveal'))return;
-     el.classList.add('scroll-reveal');
-     // Do not hide content already visible, including the hero and anchor targets.
-     const r=el.getBoundingClientRect();
-     if(r.top>=innerHeight*.96 || r.bottom<=0){el.classList.add('reveal-pending');observer.observe(el);}
-   });
- };
- const reset=()=>{
-   observer?.disconnect();mutations?.disconnect();root.classList.remove('mobile-reveal');
-   document.querySelectorAll('.scroll-reveal').forEach(el=>el.classList.remove('scroll-reveal','reveal-pending'));
-   if(!media.matches||!('IntersectionObserver' in window))return;
-   observer=new IntersectionObserver(entries=>entries.forEach(e=>{
-     if(e.isIntersecting){e.target.classList.remove('reveal-pending');observer.unobserve(e.target);}
-   }),{rootMargin:'0px 0px -4% 0px',threshold:0.05});
-   root.classList.add('mobile-reveal');register();
-   if('MutationObserver' in window){mutations=new MutationObserver(register);mutations.observe(document.getElementById('projects'),{childList:true});}
- };
- media.addEventListener('change',reset);reset();
+// V17: mobile scroll reveal, independent of mouse / hover support.
+(() => {
+  const root = document.documentElement;
+  const narrow = matchMedia('(max-width: 767px)');
+  const tablet = matchMedia('(max-width: 900px)');
+  const touch = matchMedia('(pointer: coarse)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const selectors = '.hero-copy > *, .hero .facts, main .section-head, .about-grid > .panel, .timeline > .job, .skills > .skillbox, .interpersonal-group, .filters, .projects > .project, .certs > .cert, .contact-grid > *, #work .wrap > a.btn';
+  const pending = new Set();
+  let enabled = false, frame = 0;
+  function reveal() {
+    frame = 0;
+    if (!enabled) return;
+    const cutoff = window.innerHeight * .88;
+    for (const el of pending) {
+      if (!el.isConnected) { pending.delete(el); continue; }
+      // Reveal even if a fast scroll skips a block completely.
+      if (el.getBoundingClientRect().top < cutoff || el.matches(':focus-within')) {
+        el.classList.remove('reveal-pending'); pending.delete(el);
+      }
+    }
+  }
+  function schedule() { if (enabled && !frame) frame = requestAnimationFrame(reveal); }
+  function register() {
+    if (!enabled) return;
+    document.querySelectorAll(selectors).forEach(el => {
+      if (el.classList.contains('scroll-reveal')) return;
+      el.classList.add('scroll-reveal');
+      if (el.getBoundingClientRect().top >= window.innerHeight * .88) {
+        el.classList.add('reveal-pending'); pending.add(el);
+      }
+    });
+    schedule();
+  }
+  function reset() {
+    const next = !reduced.matches && (narrow.matches || (tablet.matches && touch.matches));
+    if (next === enabled) { register(); return; }
+    enabled = next;
+    root.classList.toggle('mobile-reveal', enabled);
+    if (!enabled) {
+      pending.clear();
+      document.querySelectorAll('.scroll-reveal').forEach(el => el.classList.remove('scroll-reveal','reveal-pending'));
+    } else register();
+  }
+  [narrow, tablet, touch, reduced].forEach(m => {
+    if (m.addEventListener) m.addEventListener('change', reset); else m.addListener(reset);
+  });
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', reset, {passive:true});
+  window.addEventListener('pageshow', schedule);
+  document.addEventListener('focusin', schedule);
+  const projects = document.getElementById('projects');
+  if (projects && 'MutationObserver' in window) new MutationObserver(register).observe(projects, {childList:true});
+  reset();
 })();
