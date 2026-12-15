@@ -517,15 +517,17 @@ body{isolation:isolate}
 }
 
 
-/* V15: mobile-first portrait placement; desktop layout unchanged. */
-@media (max-width: 767px) {
+/* V16: portrait-first source order, desktop stays text-left. */
+.hero-grid > .hero-copy { grid-column: 1; grid-row: 1; min-width: 0; }
+.hero-grid > .portrait-stage { grid-column: 2; grid-row: 1; }
+@media (max-width: 767px), (hover: none) and (pointer: coarse) and (max-width: 900px) {
   .hero { padding: 20px 0 28px; }
-  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .hero-grid > :first-child { grid-row: 2; min-width: 0; text-align: center; }
-  .hero-art.portrait-stage {
-    grid-row: 1; width: min(100%, 300px); aspect-ratio: 1.02;
-    margin: 0 auto; justify-self: center;
+  .hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
+  .hero-grid > .portrait-stage {
+    order: -1; width: min(100%, 300px); aspect-ratio: 1.02;
+    margin: 0 auto; align-self: center;
   }
+  .hero-grid > .hero-copy { order: 0; min-width: 0; text-align: center; }
   .portrait-stage .profile-portrait { width: 70%; max-width: 220px; }
   .portrait-stage .floating-focus { left: 0; bottom: 6%; padding: 8px 10px; }
   .floating-focus strong { font-size: 11px; }
@@ -538,4 +540,10 @@ body{isolation:isolate}
   .hero .actions, .hero .socials { justify-content: center; }
   .hero .socials { gap: 14px; flex-wrap: wrap; }
   .hero .facts { margin-top: 24px; }
+}
+/* Mobile scroll reveal: only JS-marked elements are animated. */
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-reveal .scroll-reveal { transition: opacity .65s ease, filter .65s ease, translate .65s cubic-bezier(.2,.7,.2,1); }
+  .mobile-reveal .scroll-reveal.reveal-pending:not(:focus-within) { opacity: .12; filter: blur(3px); translate: 0 18px; }
+  .mobile-reveal .scroll-reveal:not(.reveal-pending), .mobile-reveal .scroll-reveal:focus-within { opacity: 1; filter: none; translate: none; }
 }

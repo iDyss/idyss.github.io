@@ -35,3 +35,31 @@
  function sync(){root.classList.toggle('motion-enabled',media.matches);if(!media.matches){if(frame)cancelAnimationFrame(frame);frame=0;x=y=tx=ty=0;lines.forEach(el=>el.style.removeProperty('transform'));art.style.removeProperty('transform');mono.style.removeProperty('transform');ring.classList.remove('visible','is-link');glow.classList.remove('visible');resetCard();seen=false;active=false}}
  document.addEventListener('pointermove',move,{passive:true});document.documentElement.addEventListener('pointerleave',leave);window.addEventListener('blur',leave);window.addEventListener('scroll',()=>{resetCard();const r=hero.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight){tx=ty=0;schedule()}},{passive:true});media.addEventListener('change',sync);sync();
 })();
+
+// V16: reveal individual content blocks once as they enter the mobile viewport.
+(()=>{
+ const media=matchMedia('((max-width: 767px) or ((hover: none) and (pointer: coarse) and (max-width: 900px))) and (prefers-reduced-motion: no-preference)');
+ const root=document.documentElement;
+ const selectors='.hero .facts, main .section-head, .about-grid > .panel, .timeline > .job, .skills > .skillbox, .interpersonal-group, .filters, .projects > .project, .certs > .cert, .contact-grid > *, #work .wrap > a.btn';
+ let observer, mutations;
+ const register=()=>{
+   document.querySelectorAll(selectors).forEach(el=>{
+     if(el.classList.contains('scroll-reveal'))return;
+     el.classList.add('scroll-reveal');
+     // Do not hide content already visible, including the hero and anchor targets.
+     const r=el.getBoundingClientRect();
+     if(r.top>=innerHeight*.96 || r.bottom<=0){el.classList.add('reveal-pending');observer.observe(el);}
+   });
+ };
+ const reset=()=>{
+   observer?.disconnect();mutations?.disconnect();root.classList.remove('mobile-reveal');
+   document.querySelectorAll('.scroll-reveal').forEach(el=>el.classList.remove('scroll-reveal','reveal-pending'));
+   if(!media.matches||!('IntersectionObserver' in window))return;
+   observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+     if(e.isIntersecting){e.target.classList.remove('reveal-pending');observer.unobserve(e.target);}
+   }),{rootMargin:'0px 0px -4% 0px',threshold:0.05});
+   root.classList.add('mobile-reveal');register();
+   if('MutationObserver' in window){mutations=new MutationObserver(register);mutations.observe(document.getElementById('projects'),{childList:true});}
+ };
+ media.addEventListener('change',reset);reset();
+})();
