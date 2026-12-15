@@ -568,3 +568,18 @@ body{isolation:isolate}
   .portrait-stage .orbit-icon { animation: none !important; }
   .scroll-reveal { opacity: 1 !important; filter: none !important; translate: none !important; }
 }
+
+/* V18: anchor the portrait to the actual center of its mobile stage. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) and (max-width: 900px) {
+  .hero-grid > .portrait-stage { position: relative; }
+  .hero-grid > .portrait-stage > .profile-portrait {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(70%, 154px);
+    max-width: 154px;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    transform: none !important;
+  }
+}
